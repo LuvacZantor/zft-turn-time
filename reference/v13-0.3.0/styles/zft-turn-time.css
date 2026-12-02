@@ -1,0 +1,165 @@
+.zft-turn-time-info {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  margin-top: 0.12rem;
+  font-size: 0.72rem;
+  font-weight: 400;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.zft-turn-time-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  white-space: nowrap;
+  opacity: 0.8;
+}
+
+.zft-turn-time-badge.is-active {
+  font-weight: 700;
+  opacity: 1;
+}
+
+.zft-turn-time-badge.is-paused {
+  font-style: italic;
+}
+
+.zft-turn-time-badge .zft-current::before {
+  content: "⏱ ";
+}
+
+.zft-turn-time-badge.is-paused .zft-current::before {
+  content: "⏸ ";
+}
+
+.zft-turn-time-badge .zft-average {
+  opacity: 0.8;
+}
+
+.zft-turn-time-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.35rem 0.5rem 0.45rem;
+  border-top: 1px solid var(--color-border-light-tertiary, #777);
+}
+
+.zft-turn-time-controls .zft-turn-time-report,
+.zft-turn-time-controls .zft-turn-time-pause,
+.zft-turn-time-controls .zft-turn-time-reset,
+.zft-turn-time-controls .zft-turn-time-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2rem;
+  margin: 0;
+}
+
+.zft-turn-time-controls .zft-turn-time-report,
+.zft-turn-time-controls .zft-turn-time-pause {
+  gap: 0.35rem;
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  padding: 0 0.5rem;
+}
+
+.zft-turn-time-controls .zft-turn-time-reset,
+.zft-turn-time-controls .zft-turn-time-edit {
+  flex: 0 0 2rem;
+  width: 2rem;
+  min-width: 2rem;
+  padding: 0;
+}
+
+.zft-turn-time-controls button {
+  --zft-control-accent: #777;
+  border: 1px solid color-mix(in srgb, var(--zft-control-accent) 70%, transparent);
+  background: color-mix(in srgb, var(--zft-control-accent) 18%, transparent);
+  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.zft-turn-time-controls button i {
+  color: var(--zft-control-accent);
+}
+
+.zft-turn-time-controls button:hover:not(:disabled) {
+  border-color: var(--zft-control-accent);
+  background: color-mix(in srgb, var(--zft-control-accent) 32%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--zft-control-accent) 28%, transparent) inset;
+}
+
+.zft-turn-time-controls .zft-turn-time-pause {
+  --zft-control-accent: #d99a2b;
+}
+
+.zft-turn-time-controls .zft-turn-time-pause.is-paused {
+  --zft-control-accent: #43a047;
+}
+
+.zft-turn-time-controls .zft-turn-time-reset {
+  --zft-control-accent: #c84b4b;
+}
+
+.zft-turn-time-controls .zft-turn-time-edit {
+  --zft-control-accent: #3f8dcc;
+}
+
+.zft-turn-time-controls .zft-turn-time-report {
+  --zft-control-accent: #8b62c4;
+}
+
+.zft-turn-time-controls button:disabled {
+  opacity: 0.5;
+}
+
+.zft-turn-time-chat-report {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.zft-turn-time-chat-report table {
+  width: 100%;
+  table-layout: auto;
+  border-collapse: collapse;
+}
+
+.zft-turn-time-chat-report th,
+.zft-turn-time-chat-report td {
+  padding: 0.2rem 0.35rem;
+  vertical-align: middle;
+}
+
+.zft-turn-time-chat-report th:first-child,
+.zft-turn-time-chat-report td:first-child {
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.zft-turn-time-chat-report th:nth-child(n+2),
+.zft-turn-time-chat-report td:nth-child(n+2) {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.zft-turn-time-chat-report th {
+  font-size: 0.9em;
+}
+
+.zft-turn-time-chat-report td {
+  font-variant-numeric: tabular-nums;
+}

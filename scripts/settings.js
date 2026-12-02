@@ -1,12 +1,5 @@
 import { MODULE_ID, SETTINGS } from "./constants.js";
-
-function refreshCombatTracker() {
-  try {
-    ui.combat?.render();
-  } catch (error) {
-    console.warn("[ZFT] ⚠️ Could not refresh Combat Tracker after setting change", error);
-  }
-}
+import { refreshCombatTracker } from "./ui.js";
 
 export function registerSettings() {
   game.settings.register(MODULE_ID, SETTINGS.CAMPAIGN_STATS, {

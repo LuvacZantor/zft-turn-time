@@ -46,7 +46,8 @@ export function normalizeCombatState(raw) {
   const active = source.active;
   if (active?.combatantId) {
     const paused = Boolean(active.paused);
-    const startedAt = Number.isFinite(Number(active.startedAt)) ? Number(active.startedAt) : null;
+    const startedAt = active.startedAt != null && Number.isFinite(Number(active.startedAt))
+      ? Number(active.startedAt) : null;
     const accumulatedMs = Number.isFinite(Number(active.accumulatedMs))
       ? Math.max(0, Number(active.accumulatedMs))
       : 0;

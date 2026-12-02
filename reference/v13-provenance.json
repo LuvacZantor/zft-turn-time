@@ -1,0 +1,67 @@
+{
+  "repository": "LuvacZantor/zft-turn-time",
+  "base_branches": [
+    "main",
+    "develop-v14"
+  ],
+  "base_commit": "04e1fb692e5b7222b9de2a7580e1048c447a1b33",
+  "last_source_commit": "845ddf3fe895b76cab17aba5b4dc6e1ea89d00d9",
+  "version": "0.3.0",
+  "files": [
+    {
+      "path": "LICENSE",
+      "size_bytes": 1069,
+      "sha256": "b1e011e213bf927fda561cb53f79c6790c411393a1d3f7db027461af95ac45c6"
+    },
+    {
+      "path": "README.md",
+      "size_bytes": 8795,
+      "sha256": "2da23a971ea78bf7ba2509bf09d95c7b139e2a11d33ae8752eb71cd02c347868"
+    },
+    {
+      "path": "module.json",
+      "size_bytes": 434,
+      "sha256": "57b4f609177e1799f8a705b5fe93d1bdd8efc86a992607ff0372fcf925da4235"
+    },
+    {
+      "path": "scripts/api.js",
+      "size_bytes": 1391,
+      "sha256": "53710013000016deda4994bf2de96fd790b89fdeb8b9c91d5875791b8b665e87"
+    },
+    {
+      "path": "scripts/constants.js",
+      "size_bytes": 435,
+      "sha256": "883495a1830b355e3739144d6a0666ab2ffd5581a864554f2641b7dde1cf226e"
+    },
+    {
+      "path": "scripts/main.js",
+      "size_bytes": 720,
+      "sha256": "7c2b80a9752548cb4267633229c93706e8b93d8a3c5f55712bed26fa39e2a704"
+    },
+    {
+      "path": "scripts/settings.js",
+      "size_bytes": 2460,
+      "sha256": "994597ccd92768d9be6236ca0db7086b1a9268edbf17dbf1a858b01e8051fbe7"
+    },
+    {
+      "path": "scripts/store.js",
+      "size_bytes": 3553,
+      "sha256": "860b198ad33ac6e6fcad0b1272dc2b260ea74e403d19139b1fb19970adbd3982"
+    },
+    {
+      "path": "scripts/timer.js",
+      "size_bytes": 11844,
+      "sha256": "ce337dc6fb98fb147dd8f7199d930b2fc786ac01fe67c9ebe852da91c62bedf6"
+    },
+    {
+      "path": "scripts/ui.js",
+      "size_bytes": 15350,
+      "sha256": "c5cb87337ccf91d769c8500c46c3877bedd0b6f8235b78c18ffc8e57c11d8971"
+    },
+    {
+      "path": "styles/zft-turn-time.css",
+      "size_bytes": 3522,
+      "sha256": "0c8c7e216ffece0cca33e0c56ce53a2a4fdfde6318438c826e331fe5c3cf0336"
+    }
+  ]
+}

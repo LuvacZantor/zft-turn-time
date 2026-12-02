@@ -18,11 +18,18 @@ const RESET_BUTTON_CLASS = "zft-turn-time-reset";
 const EDIT_BUTTON_CLASS = "zft-turn-time-edit";
 
 let liveInterval = null;
+let hooksRegistered = false;
+const trackerApplications = new Map();
 
 function rootElement(element) {
-  if (element instanceof HTMLElement) return element;
-  if (element?.[0] instanceof HTMLElement) return element[0];
+  // Detached V14 windows have a different HTMLElement constructor/realm.
+  if (element?.nodeType === 1 && typeof element.querySelectorAll === "function") return element;
+  if (element?.[0]?.nodeType === 1 && typeof element[0].querySelectorAll === "function") return element[0];
   return null;
+}
+
+function viewedCombat(app) {
+  return app && "viewed" in app ? app.viewed : game.combat;
 }
 
 export function formatDuration(ms, { compact = true } = {}) {
@@ -97,11 +104,11 @@ function createBadge({ currentMs = null, average = null, count = 0, active = fal
   return badge;
 }
 
-function decorateCombatTracker(root) {
+function decorateCombatTracker(root, combat = game.combat) {
+  root.querySelectorAll(`.${INFO_CLASS}`).forEach(node => node.remove());
   const mode = game.settings.get(MODULE_ID, SETTINGS.DISPLAY_MODE);
   if (mode === "off") return;
 
-  const combat = game.combat;
   if (!combat) return;
 
   const state = getCombatState(combat);
@@ -235,8 +242,8 @@ export async function postCombatReport(combat = game.combat, { stateOverride = n
   );
 }
 
-function updatePauseButton(button) {
-  const state = getCombatState(game.combat);
+function updatePauseButton(button, combat = game.combat) {
+  const state = getCombatState(combat);
   const active = state.active;
   const paused = Boolean(active?.paused);
 
@@ -249,17 +256,16 @@ function updatePauseButton(button) {
   button.classList.toggle("is-paused", paused);
 }
 
-function createPauseButton() {
+function createPauseButton(combat) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = PAUSE_BUTTON_CLASS;
-  updatePauseButton(button);
+  updatePauseButton(button, combat);
 
   button.addEventListener("click", async event => {
     event.preventDefault();
     event.stopPropagation();
 
-    const combat = game.combat;
     if (!combat) return;
 
     const state = getCombatState(combat);
@@ -277,25 +283,24 @@ function createPauseButton() {
   return button;
 }
 
-function updateTimerActionButton(button) {
-  const state = getCombatState(game.combat);
+function updateTimerActionButton(button, combat = game.combat) {
+  const state = getCombatState(combat);
   button.disabled = !state.active?.combatantId;
 }
 
-function createResetButton() {
+function createResetButton(combat) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = RESET_BUTTON_CLASS;
   button.dataset.tooltip = "Reset current turn timer";
   button.setAttribute("aria-label", "Reset current turn timer");
   button.innerHTML = `<i class="fa-solid fa-arrow-rotate-left"></i>`;
-  updateTimerActionButton(button);
+  updateTimerActionButton(button, combat);
 
   button.addEventListener("click", async event => {
     event.preventDefault();
     event.stopPropagation();
 
-    const combat = game.combat;
     if (!combat) return;
 
     button.disabled = true;
@@ -357,6 +362,12 @@ async function promptTimerEdit(combat = game.combat) {
 
   if (value === null) return false;
 
+  const latest = getCombatState(combat).active;
+  if (!latest || latest.combatantId !== active.combatantId || latest.round !== active.round) {
+    ui.notifications?.warn("ZFT Turn Time: The turn changed while the editor was open. Open Edit again for the current turn.");
+    return false;
+  }
+
   const newElapsedMs = parseDurationInput(value);
   if (!Number.isFinite(newElapsedMs)) {
     ui.notifications?.warn("ZFT Turn Time: Enter seconds, M:SS, or H:MM:SS.");
@@ -366,20 +377,19 @@ async function promptTimerEdit(combat = game.combat) {
   return setTimerElapsed(newElapsedMs, combat);
 }
 
-function createEditButton() {
+function createEditButton(combat) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = EDIT_BUTTON_CLASS;
   button.dataset.tooltip = "Edit current turn timer";
   button.setAttribute("aria-label", "Edit current turn timer");
   button.innerHTML = `<i class="fa-solid fa-pen-to-square"></i>`;
-  updateTimerActionButton(button);
+  updateTimerActionButton(button, combat);
 
   button.addEventListener("click", async event => {
     event.preventDefault();
     event.stopPropagation();
 
-    const combat = game.combat;
     if (!combat) return;
 
     button.disabled = true;
@@ -393,7 +403,7 @@ function createEditButton() {
   return button;
 }
 
-function createReportButton() {
+function createReportButton(combat) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = REPORT_BUTTON_CLASS;
@@ -404,26 +414,26 @@ function createReportButton() {
   button.addEventListener("click", event => {
     event.preventDefault();
     event.stopPropagation();
-    void postCombatReport();
+    void postCombatReport(combat).catch(error => console.error("[ZFT] ❌ Combat report failed", error));
   });
 
   return button;
 }
 
-function injectModuleControls(root) {
+function injectModuleControls(root, combat = game.combat) {
   root.querySelectorAll(`.${CONTROLS_CLASS}`).forEach(node => node.remove());
 
   if (!isPrimaryGM()) return;
-  if (!game.combat) return;
+  if (!combat) return;
 
   const controls = document.createElement("div");
   controls.className = CONTROLS_CLASS;
-  controls.append(createPauseButton());
-  controls.append(createResetButton());
-  controls.append(createEditButton());
+  controls.append(createPauseButton(combat));
+  controls.append(createResetButton(combat));
+  controls.append(createEditButton(combat));
 
   if (game.settings.get(MODULE_ID, SETTINGS.SHOW_REPORT_BUTTON)) {
-    controls.append(createReportButton());
+    controls.append(createReportButton(combat));
   }
 
   const nativeControls = root.querySelector(".combat-controls");
@@ -443,52 +453,52 @@ function injectModuleControls(root) {
   root.append(controls);
 }
 
-function trackerRoots() {
-  return new Set([
-    ...document.querySelectorAll("#combat"),
-    ...document.querySelectorAll("#combat-tracker"),
-    ...document.querySelectorAll(".combat-tracker")
-  ]);
-}
-
 function updateLiveBadges() {
-  const trackers = trackerRoots();
-  if (!trackers.size) return;
-
-  for (const tracker of trackers) {
-    decorateCombatTracker(tracker);
+  for (const [app, savedRoot] of trackerApplications) {
+    const tracker = rootElement(app.element) ?? savedRoot;
+    if (!tracker.isConnected) {
+      trackerApplications.delete(app);
+      continue;
+    }
+    const combat = viewedCombat(app);
+    decorateCombatTracker(tracker, combat);
     for (const button of tracker.querySelectorAll(`.${PAUSE_BUTTON_CLASS}`)) {
-      updatePauseButton(button);
+      updatePauseButton(button, combat);
     }
     for (const button of tracker.querySelectorAll(`.${RESET_BUTTON_CLASS}, .${EDIT_BUTTON_CLASS}`)) {
-      updateTimerActionButton(button);
+      updateTimerActionButton(button, combat);
     }
   }
 }
 
 export function refreshCombatTracker() {
-  try {
-    ui.combat?.render();
-  } catch (error) {
-    console.warn("[ZFT] ⚠️ Combat Tracker refresh failed", error);
+  for (const app of new Set([ui.combat, ui.combat?.popout, ...trackerApplications.keys()])) {
+    if (!app?.render) continue;
+    try {
+      Promise.resolve(app.render()).catch(error => console.warn("[ZFT] ⚠️ Combat Tracker refresh failed", error));
+    } catch (error) {
+      console.warn("[ZFT] ⚠️ Combat Tracker refresh failed", error);
+    }
   }
 }
 
 export function registerUIHooks() {
-  Hooks.on("renderCombatTracker", (_app, element) => {
+  if (hooksRegistered) return;
+  hooksRegistered = true;
+  Hooks.on("renderCombatTracker", (app, element) => {
     const root = rootElement(element);
     if (!root) {
       console.warn("[ZFT] ⚠️ Combat Tracker render hook returned an unsupported element");
       return;
     }
 
-    decorateCombatTracker(root);
-    injectModuleControls(root);
-
-    console.log(
-      `[ZFT] 🪟 Combat Tracker rendered | id=${root.id || "none"} | classes=${root.className || "none"} | rows=${root.querySelectorAll("[data-combatant-id]").length}`
-    );
+    trackerApplications.set(app, root);
+    decorateCombatTracker(root, viewedCombat(app));
+    injectModuleControls(root, viewedCombat(app));
   });
+  Hooks.on("closeCombatTracker", app => trackerApplications.delete(app));
+  Hooks.on("userConnected", refreshCombatTracker);
+  Hooks.on("updateCombat", updateLiveBadges);
 
   Hooks.on("updateSetting", setting => {
     if (setting?.key === `${MODULE_ID}.${SETTINGS.CAMPAIGN_STATS}`) {

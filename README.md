@@ -5,18 +5,29 @@
 Zantor's Realms maintains its authoritative Foundry module development, validation, compatibility, and release policies in a centrally managed, private ZFT standards repository. New feature development is **Foundry V14-first**; the existing version numbers, supported environments, and release history documented here remain unchanged. This documentation notice does not imply V14 compatibility for a previously V13-only build.
 
 
-ZFT Turn Time is a Foundry VTT V13 module for tracking real-world combat turn duration by combatant, actor, and user.
+ZFT Turn Time is a Foundry VTT V14 module for tracking real-world combat turn duration by combatant, actor, and user.
+
+## Current build
+
+`14.0.0-dev.1`: initial V14 development build. All 35 local regression tests passed. On 2026-12-02, the owner reported that live turn tracking worked and the end-of-combat report appeared. This is an initial owner-reported V14 smoke pass; broader live acceptance remains pending. See the [test evidence](docs/validation/2026-12-02-initial-v14-smoke.md).
+
+Development target: `develop-v14`. This is a development checkpoint, not a stable release. The supplied manual-install ZIP remains the exact tested artifact; these subsequent acceptance notes do not change its runtime code.
+
+Baseline: `main` / `develop-v14` at `04e1fb692e5b7222b9de2a7580e1048c447a1b33`, V13 0.3.0. The full original source is preserved verbatim under `reference/v13-0.3.0/`, with file hashes in `reference/v13-provenance.json`. The original public API, campaign setting and schema 1/2 combat flags remain readable.
+
+See [V13-to-V14 audit](docs/V14-AUDIT.md) and [installation and acceptance tests](docs/V14-TESTING.md).
 
 ## Target
 
-- Foundry VTT V13, verified on Build 351
+- Foundry VTT 14.371, V14 only; no untested manifest verification claim
+- Lab target: Node 24.22.3 and D&D5e 6.1.1; initial owner-reported smoke pass, broader acceptance pending
 - System-agnostic core
 - No hard dependency on D&D5e, MidiQOL, CPR, DAE, SocketLib, or Effect Macro
 
 ## Features
 
 - Primary-active-GM single-writer timing
-- Uses Foundry V13 `combatStart` and `combatTurnChange`
+- Uses native `combatStart` diagnostics and authoritative post-update `combatTurnChange` timing
 - Live current-turn timer in the Combat Tracker
 - Turn timing displayed beneath the combatant name to preserve horizontal tracker space
 - GM-controlled pause/resume timer
@@ -189,12 +200,12 @@ All module diagnostic logs begin with:
 Expected initialization:
 
 ```text
-[ZFT] 🛠️ v0.3.0 | Initializing ZFT Turn Time
+[ZFT] 🛠️ v14.0.0-dev.1 | Initializing ZFT Turn Time
 [ZFT] ⚙️ Turn Time settings registered
 [ZFT] 🪝 Combat timing hooks registered
 [ZFT] 🖥️ Combat Tracker UI hooks registered
-[ZFT] ✅ v0.3.0 | ZFT Turn Time initialized
-[ZFT] 🚦 v0.3.0 | Ready | ...
+[ZFT] ✅ v14.0.0-dev.1 | ZFT Turn Time initialized
+[ZFT] 🚦 v14.0.0-dev.1 | Ready | ...
 ```
 
 Expected turn transition:
@@ -212,11 +223,13 @@ Expected pause/resume:
 [ZFT] ▶️ Turn timer resumed | combat=... | combatant=... | elapsedMs=...
 ```
 
-## V13 Combat Start Ordering
+## Combat start and transition ordering
 
-Foundry V13 may fire `combatStart` before `combat.combatant` is populated.
+Both V13 and V14 fire `combatStart` only on the initiating client before the database update. `combatTurnChange` arrives on all clients after persistence. The V14 build initializes timing on that post-update transition, so a second GM initiating combat still lets the elected primary GM initialize the timer and optional campaign reset.
 
-ZFT Turn Time therefore treats `combatTurnChange` as the authoritative recovery point for the first turn and arms the timer there if the initial `combatStart` state does not yet contain an active combatant.
+Turn snapshots and arrival timestamps are captured before queuing. Replayed events or initiative-only reordering do not restart an existing combatant/round timer. Queued events after deletion update only the retained in-memory final state, never flags on a deleted Combat. The final active sample and optional chat report are produced once.
+
+V14 native detached tracker windows use the rendered application's own element and viewed combat. The timer does not search only the main browser document. Existing grouped combatant rows, native controls, palette and report audience remain unchanged.
 
 ## Validation
 
@@ -237,6 +250,16 @@ Recommended release validation:
 13. Confirm the Report button posts Average, Turns, and Total for the encounter.
 14. Confirm NPC exclusion and maximum-turn rejection settings behave as configured.
 15. Confirm campaign actor/user aggregates remain available through the public API.
+
+## v14.0.0-dev.1
+
+- Initial V14 conversion with preserved V13 source and API.
+- Supports tracker windows detached into another browser window and per-window viewed encounters.
+- Uses post-update combat start timing, captured turn/event snapshots, replay protection and deletion-safe queue handling.
+- Recovers missing timers when a primary GM reconnects without resetting existing statistics or a valid paused timer.
+- Prevents a stale Edit dialog from changing the next combatant's timer; display Off removes existing badges.
+- Preserves all timing controls, report behavior, ownership attribution, settings, statistics and original CSS.
+- Includes automated timing, permission, DOM, CSS and package checks, plus reproducible build instructions. Initial live tracking and automatic end-report smoke test passed according to the owner; broader live cases remain pending.
 
 ## v0.3.0
 

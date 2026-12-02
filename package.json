@@ -1,0 +1,8 @@
+{
+  "name": "zft-turn-time",
+  "version": "14.0.0-dev.1",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "devDependencies": { "css-tree": "3.2.1", "linkedom": "0.18.15" }
+}
